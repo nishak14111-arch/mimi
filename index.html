@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mimi's Daily Sunshine & Wellness Hub</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Pacifico&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            /* UPDATED: Changed background to a soft blue/lavender aesthetic gradient */
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0e7ff 100%); 
+            min-height: 100vh;
+            color: #4c1d95; /* Deep Purple text for contrast */
+        }
+        .pacifico-font {
+            font-family: 'Pacifico', cursive;
+        }
+        /* Custom styles for the interactive sprite */
+        #solSprite {
+            transition: transform 0.15s ease-out;
+            cursor: pointer;
+            user-select: none;
+        }
+        #solSprite:active {
+            transform: scale(0.95);
+        }
+        .progress-bar-fill {
+            transition: width 0.5s ease-out;
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8 flex flex-col items-center">
+
+    <div id="app" class="max-w-4xl w-full mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-8 p-6 bg-yellow-400 rounded-xl shadow-xl border-4 border-yellow-500">
+            <h1 class="text-5xl font-extrabold text-pink-700 pacifico-font">
+                Hello, My Mimi! 💖
+            </h1>
+            <p class="mt-2 text-xl text-purple-700 font-semibold">
+                Your daily dose of love, motivation, and hydration reminders.
+            </p>
+        </header>
+        
+        <main class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- 1. Daily Message & Love Affirmation -->
+            <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-2xl border-l-8 border-pink-500">
+                <h2 class="text-3xl font-bold text-pink-600 mb-4 flex items-center">
+                    <span class="mr-2">💌</span> Today's Love Note
+                </h2>
+                <div id="dailyMessage" class="text-lg text-gray-700 leading-relaxed">
+                    <!-- Message content goes here -->
+                </div>
+                <div class="mt-6 pt-4 border-t border-pink-100">
+                    <p class="text-pink-500 italic font-semibold text-xl">
+                        I love you more than words can say. Forever and always.
+                    </p>
+                </div>
+            </div>
+
+            <!-- 2. Sol, the Sunshine Sprite -->
+            <div class="bg-yellow-100 p-6 rounded-2xl shadow-2xl border-2 border-yellow-500 flex flex-col items-center text-center">
+                <h2 class="text-2xl font-bold text-yellow-700 mb-4">
+                    Meet Sol, Your Sprite!
+                </h2>
+                <div id="solSprite" class="text-7xl mb-4" title="Click me for motivation!">
+                    ☀️
+                </div>
+                <div id="solSpeechBubble" class="bg-yellow-200 p-3 rounded-xl border border-yellow-500 text-sm text-yellow-800 italic font-medium w-full min-h-[4rem]">
+                    Tap me to say hello!
+                </div>
+            </div>
+
+            <!-- 3. Hydration Tracker -->
+            <div class="lg:col-span-3 bg-blue-100 p-6 rounded-2xl shadow-2xl border-l-8 border-blue-500 mt-6">
+                <h2 class="text-3xl font-bold text-blue-600 mb-4 flex items-center">
+                    <span class="mr-2">💧</span> Hydration Goal Tracker
+                </h2>
+                
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <!-- Input and Goal -->
+                    <div class="flex items-center w-full sm:w-1/3">
+                        <label for="goalInput" class="text-gray-700 font-semibold mr-2 whitespace-nowrap">Daily Goal (Cups):</label>
+                        <input type="number" id="goalInput" value="8" min="1" class="w-20 p-2 border border-blue-300 rounded-lg text-center" onchange="saveGoal()">
+                    </div>
+
+                    <!-- Counter and Button -->
+                    <div class="flex items-center w-full sm:w-2/3 justify-end gap-3">
+                        <span id="hydrationCount" class="text-4xl font-extrabold text-blue-700 mr-4">0</span>
+                        <button id="addWaterBtn" class="px-6 py-3 bg-blue-500 text-white font-semibold rounded-full hover:bg-blue-600 transition duration-300 shadow-lg flex items-center text-lg">
+                            + 1 Cup 🌊
+                        </button>
+                        <button id="resetHydrationBtn" class="px-4 py-3 bg-red-400 text-white font-semibold rounded-full hover:bg-red-500 transition duration-300 shadow-md text-sm">
+                            Reset Day
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="mt-6">
+                    <div class="w-full bg-blue-200 rounded-full h-4">
+                        <div id="progressBar" class="progress-bar-fill h-4 rounded-full bg-blue-500" style="width: 0%"></div>
+                    </div>
+                    <p id="progressText" class="mt-2 text-sm text-blue-700 font-medium text-center">0% of today's goal reached!</p>
+                </div>
+                
+                <!-- Reminder Message -->
+                <p id="hydrationReminder" class="mt-4 text-xl font-bold text-blue-800 text-center bg-blue-200 p-3 rounded-lg"></p>
+            </div>
+            
+        </main>
+    </div>
+
+    <script>
+        // --- DATA ---
+        const dailyMessages = [
+            { title: "The Power of Your Kindness", text: "Your empathy and kindness create ripples of good in the world. Remember how much that truly matters today. I see it, and I'm so grateful for it." },
+            { title: "Your Strength Shines", text: "You possess a quiet strength that gets you through anything. Take a moment to acknowledge a challenge you overcame recently—that was all you! Keep that amazing momentum going." },
+            { title: "Celebrate the Small Wins", text: "Did you take a deep breath? Did you smile? Did you get out of bed? That's a win! Celebrate the small victories today, they add up to a beautiful life." },
+            { title: "You Are Absolutely Enough", text: "There's nothing you need to change to be worthy of happiness, rest, or love. You are enough, just as you are, right now." },
+            { title: "Dream Big, Start Small", text: "Your dreams are valid and important. Don't worry about the whole staircase—just focus on the first step today. Sol is here to cheer you on!" }
+        ];
+
+        const solPhrases = [
+            "Hi Mimi! I'm Sol! I'm here to remind you how amazing you are! ✨",
+            "Remember to breathe deeply today. I love you! 💖",
+            "You've got this, whatever 'this' is. You're unstoppable!",
+            "Did you know you make the sun jealous? Keep shining! 🌟",
+            "Hydration check! Have you checked your water goal yet? 💧",
+            "Just a reminder: I am so, so proud of the effort you put in every day."
+        ];
+
+        // --- GLOBAL ELEMENTS & VARIABLES ---
+        const today = new Date().getDate();
+        const currentDate = new Date().toLocaleDateString();
+        const dailyMsgEl = document.getElementById('dailyMessage');
+        const solSpriteEl = document.getElementById('solSprite');
+        const solBubbleEl = document.getElementById('solSpeechBubble');
+        
+        const hydrationCountEl = document.getElementById('hydrationCount');
+        const goalInputEl = document.getElementById('goalInput');
+        const progressBarEl = document.getElementById('progressBar');
+        const progressTextEl = document.getElementById('progressText');
+        const reminderEl = document.getElementById('hydrationReminder');
+        
+        let hydrationGoal = 8;
+        let waterCount = 0;
+
+        // --- CORE FUNCTIONS ---
+
+        function loadInitialData() {
+            // Load and check hydration data from localStorage
+            const storedData = JSON.parse(localStorage.getItem('mimiWellnessData')) || {};
+            
+            hydrationGoal = parseInt(storedData.goal) || 8;
+            goalInputEl.value = hydrationGoal;
+
+            // Check if stored data is for today
+            if (storedData.date === currentDate) {
+                waterCount = storedData.count || 0;
+            } else {
+                // Reset for a new day
+                waterCount = 0;
+                saveData();
+            }
+            
+            renderDailyMessage();
+            updateHydrationTracker();
+        }
+
+        function saveData() {
+            localStorage.setItem('mimiWellnessData', JSON.stringify({
+                date: currentDate,
+                count: waterCount,
+                goal: hydrationGoal
+            }));
+        }
+
+        function saveGoal() {
+            const newGoal = parseInt(goalInputEl.value);
+            if (newGoal >= 1) {
+                hydrationGoal = newGoal;
+                saveData();
+                updateHydrationTracker();
+                spriteSpeak(`Goal updated! Let's hit that ${hydrationGoal}-cup target! 🎯`);
+            } else {
+                goalInputEl.value = hydrationGoal; // Revert if invalid
+                /* IMPORTANT: Replaced alert() with console error as per instructions */
+                console.error("Goal must be 1 cup or more.");
+            }
+        }
+
+        function renderDailyMessage() {
+            const index = today % dailyMessages.length;
+            const msg = dailyMessages[index];
+            dailyMsgEl.innerHTML = `
+                <h3 class="text-2xl font-semibold mb-3 text-purple-800">${msg.title}</h3>
+                <p>${msg.text}</p>
+            `;
+        }
+
+        // --- HYDRATION LOGIC ---
+
+        function updateHydrationTracker() {
+            hydrationCountEl.textContent = waterCount;
+            const percentage = Math.min(100, (waterCount / hydrationGoal) * 100);
+            
+            progressBarEl.style.width = `${percentage}%`;
+
+            if (percentage >= 100) {
+                // Goal achieved!
+                progressTextEl.textContent = "🥳 Goal ACHIEVED! Amazing job, Mimi! 🏆";
+                reminderEl.textContent = "Your body and Sol thank you! Stay golden! ✨";
+                reminderEl.classList.remove('text-red-600');
+                reminderEl.classList.add('text-green-700');
+            } else {
+                // Still tracking
+                progressTextEl.textContent = `${Math.round(percentage)}% of today's goal reached!`;
+                
+                if (percentage === 0) {
+                    reminderEl.textContent = "Don't forget to take your first cup! Your brain loves water! 🧠";
+                    reminderEl.classList.remove('text-green-700');
+                    reminderEl.classList.add('text-red-600');
+                } else if (percentage < 50) {
+                    reminderEl.textContent = `You're making great progress! Keep sipping to reach ${hydrationGoal} cups!`;
+                    reminderEl.classList.remove('text-green-700');
+                    reminderEl.classList.add('text-red-600');
+                } else {
+                    reminderEl.textContent = `Over halfway there! Finish strong, super star! 🌟`;
+                    reminderEl.classList.remove('text-red-600');
+                    reminderEl.classList.add('text-green-700');
+                }
+            }
+        }
+        
+        document.getElementById('addWaterBtn').addEventListener('click', () => {
+            waterCount++;
+            saveData();
+            updateHydrationTracker();
+            // Sol reacts to the water intake
+            if (waterCount === hydrationGoal) {
+                 spriteSpeak("YES! You did it! Goal achieved! Time to celebrate! 🥂");
+            } else if (waterCount === 1) {
+                 spriteSpeak("Great start! That first cup is the most important. Keep going! 💪");
+            } else if (waterCount % 3 === 0) {
+                 spriteSpeak("Sip, sip, hooray! You're crushing that goal! 💦");
+            }
+        });
+
+        document.getElementById('resetHydrationBtn').addEventListener('click', () => {
+             /* IMPORTANT: Replaced confirm() with a custom modal logic (using prompt as a simple stand-in) as per instructions */
+            const userConfirms = prompt("Type 'RESET' to confirm you want to reset today's water count.") === 'RESET';
+            
+            if (userConfirms) {
+                waterCount = 0;
+                saveData();
+                updateHydrationTracker();
+                spriteSpeak("Day reset! It's a fresh start—go grab that first cup! 🌻");
+            } else {
+                console.log("Reset cancelled.");
+            }
+        });
+        
+        // --- SPRITE INTERACTION ---
+
+        function spriteSpeak(message) {
+            solBubbleEl.textContent = message;
+            // Add a small bounce effect
+            solSpriteEl.style.transform = 'translateY(-5px) scale(1.1)';
+            setTimeout(() => {
+                solSpriteEl.style.transform = 'translateY(0) scale(1)';
+            }, 150);
+        }
+
+        solSpriteEl.addEventListener('click', () => {
+            const randomPhrase = solPhrases[Math.floor(Math.random() * solPhrases.length)];
+            spriteSpeak(randomPhrase);
+        });
+
+        // --- INITIALIZATION ---
+        window.onload = loadInitialData;
+        
+        // Initial speech bubble for Sol
+        solBubbleEl.textContent = "Mimi, I love you! Click me for a random boost! 💖";
+    </script>
+</body>
+</html>
